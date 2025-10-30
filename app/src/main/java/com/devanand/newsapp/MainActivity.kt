@@ -1,0 +1,46 @@
+package com.devanand.newsapp
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.devanand.newsapp.presentation.ui.bookmarks.BookmarksScreen
+import com.devanand.newsapp.presentation.ui.detail.DetailScreen
+import com.devanand.newsapp.presentation.ui.feed.FeedScreen
+import com.devanand.newsapp.presentation.ui.search.SearchScreen
+import com.devanand.newsapp.ui.theme.NewsAppTheme
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            NewsAppTheme {
+                    val navController = rememberNavController()
+                    NavHost(navController = navController, startDestination = "feed") {
+                        composable("feed") { FeedScreen(navController) }
+                        composable("detail/{url}", arguments = listOf(navArgument("url") { type = NavType.StringType })) { backStack ->
+                            val url = backStack.arguments?.getString("url") ?: ""
+                            DetailScreen(url = url, navController = navController)
+                        }
+                        composable("search") { SearchScreen(navController) }
+                        composable("bookmarks") { BookmarksScreen(navController) }
+                    }
+            }
+        }
+    }
+}
